@@ -21,6 +21,7 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { processarEventoIdentificacao } = require('./lib/access/access-request-handler');
+const { iniciarInativacaoAutomatica } = require('./lib/inativacao-automatica');
 
 /** Caminho "oficial" (o mesmo da versão em nuvem, via Firebase Hosting). */
 const CAMINHO_EVENTO = '/api/integrations/controlid/events/new-user-identified';
@@ -177,6 +178,8 @@ function iniciar() {
     console.log(`Porteiro GYM XTREME no ar, na porta ${porta}.`);
     console.log('Deixe esta janela aberta. Para conferir, abra no navegador:');
     console.log(`  http://localhost:${porta}`);
+    // Aluno com 30 dias de atraso vira inativo (ao abrir e a cada 6 horas).
+    iniciarInativacaoAutomatica(db);
   });
 }
 

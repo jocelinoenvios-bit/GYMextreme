@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gif/gif.dart';
@@ -5,6 +7,8 @@ import 'package:gymextreme_app/models/exercise_model.dart';
 import 'package:gymextreme_app/screens/area_aluno/widgets/exercicio_midia.dart';
 import 'package:gymextreme_app/services/exercise_repository.dart';
 import 'package:gymextreme_app/theme/app_theme.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import 'support/fake_gif_bytes.dart';
 import 'support/fake_gif_cache_service.dart';
@@ -385,6 +389,15 @@ void main() {
     testWidgets(
       'g) com vídeo local presente: não chama o serviço de GIF em paralelo, só depois do vídeo falhar',
       (tester) async {
+        // Vídeo que fica "carregando" até o teste mandar falhar. Sem isso
+        // o vídeo falha na hora (não há player no ambiente de teste) e o
+        // GIF já é buscado durante o pumpWidget, antes da primeira
+        // verificação.
+        final videoAnterior = VideoPlayerPlatform.instance;
+        final videoFalso = _VideoQueFalhaDepois();
+        VideoPlayerPlatform.instance = videoFalso;
+        addTearDown(() => VideoPlayerPlatform.instance = videoAnterior);
+
         final controller = ExercicioMidiaController(tocandoInicial: true);
         addTearDown(controller.dispose);
         final fake = FakeGifCacheService()..doDownload['exercicios/gifs/0042.gif'] = imagemFalsa;
@@ -402,6 +415,10 @@ void main() {
         // Logo após montar (vídeo ainda tentando inicializar): nenhum
         // download de GIF foi disparado em paralelo.
         expect(fake.caminhosBaixados, isEmpty);
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(fake.caminhosBaixados, isEmpty);
+
+        videoFalso.falhar();
 
         // Vídeo termina de falhar (sem decoder real no teste) -- só
         // agora, como fallback, o GIF é buscado. O tempo exato até a
@@ -422,4 +439,21 @@ void main() {
       },
     );
   });
+}
+
+/// Player de vídeo falso: `createWithOptions` só termina (com erro) quando
+/// o teste chama [falhar].
+class _VideoQueFalhaDepois extends VideoPlayerPlatform with MockPlatformInterfaceMixin {
+  final _criacao = Completer<int?>();
+
+  void falhar() => _criacao.completeError(Exception('vídeo indisponível'));
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  Future<int?> createWithOptions(VideoCreationOptions options) => _criacao.future;
+
+  @override
+  Future<void> dispose(int playerId) async {}
 }

@@ -141,6 +141,7 @@ Faça os testes **sem a fechadura/solenoide ligada** primeiro.
 | Aluno bloqueado ou inativo | Nega |
 | Rosto cadastrado mas não vinculado no sistema | Nega |
 | Pagou na recepção | Libera na hora (o pagamento renova a matrícula) |
+| 30 dias sem pagar | O porteiro inativa o aluno sozinho (veja abaixo) |
 
 Toda tentativa fica registrada e aparece na ficha do aluno, aba
 **Frequência**. A janela do porteiro também mostra cada entrada
@@ -150,6 +151,21 @@ Toda tentativa fica registrada e aparece na ficha do aluno, aba
 perguntar ao porteiro e segue a regra de "sem conexão" configurada nele
 mesmo (o recomendado é **não liberar**, pra ninguém entrar sem conferir a
 mensalidade). A recepção pode liberar manualmente pelo próprio aparelho.
+
+## Inativação automática (30 dias sem pagar)
+
+Enquanto o porteiro estiver aberto, ele confere os alunos **ao ligar e a
+cada 6 horas**. Quem está com a mensalidade **30 dias atrasada** vira
+**inativo**: some da lista de ativos, a catraca nega e o app do aluno
+mostra "Acesso suspenso". Na ficha aparece o motivo "Automático: 30 dias
+sem pagar a mensalidade", feito por "Sistema (automático)".
+
+Para voltar, é o mesmo de sempre: ficha do aluno → **Gerenciar acesso →
+Reativar aluno** (recebe a mensalidade e reativa). A janela do porteiro
+mostra cada conferência e o nome de quem foi inativado.
+
+Se o computador ficar desligado alguns dias, nada se perde: na próxima
+vez que o porteiro abrir, ele inativa quem passou dos 30 dias.
 
 ## Comandos úteis
 

@@ -69,7 +69,8 @@ void main() {
           alunoId: _carlos.uid,
           descricao: 'Mensalidade agosto',
           valorOriginal: 129.9,
-          vencimento: DateTime(2026, 12, 1),
+          // Sempre no futuro: com data fixa, o teste vira "Vencido" quando ela passa.
+          vencimento: DateTime.now().add(const Duration(days: 30)),
         ),
       ],
     );

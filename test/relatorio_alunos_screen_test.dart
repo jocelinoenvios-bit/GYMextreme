@@ -77,6 +77,13 @@ void main() {
     await tester.pumpWidget(_wrap(service));
     await tester.pumpAndSettle();
 
-    expect(find.textContaining('cadastrado(s) no período selecionado'), findsOneWidget);
+    // A lista só monta o que está na tela; o contador fica abaixo dos
+    // cartões de resumo, então rola até ele antes de conferir.
+    final contador = find.textContaining('cadastrado(s) no período selecionado');
+    await tester.scrollUntilVisible(contador, 200, scrollable: find.byType(Scrollable).first);
+
+    // Sem período escolhido, conta todos (inclusive quem não tem data de
+    // cadastro).
+    expect(find.text('1 aluno(s) cadastrado(s) no período selecionado'), findsOneWidget);
   });
 }

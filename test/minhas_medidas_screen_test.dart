@@ -32,9 +32,11 @@ void main() {
 
       // "Peso"/"Altura" são rótulos de um RichText (_InfoChip) — não um
       // Text simples — então usam o finder que lê o texto plano do
-      // RichText. O selo de IMC é um Text de verdade.
-      expect(findRichTextContaining('Peso'), findsOneWidget);
-      expect(findRichTextContaining('Altura'), findsOneWidget);
+      // RichText. O selo de IMC é um Text de verdade. Procura "Peso:"
+      // (com os dois pontos): o selo do IMC também tem a palavra, em
+      // "Peso normal".
+      expect(findRichTextContaining('Peso:'), findsOneWidget);
+      expect(findRichTextContaining('Altura:'), findsOneWidget);
       expect(find.textContaining('IMC'), findsOneWidget);
       expect(findRichTextContaining('gordura'), findsNothing);
       expect(findRichTextContaining('massa muscular'), findsNothing);
